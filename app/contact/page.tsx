@@ -8,6 +8,8 @@ import { FaGithub, FaInstagram, FaLinkedin, FaTelegram } from "react-icons/fa";
 
 export default function Contact() {
 	const [sent, setSent] = useState(false);
+	const [isSubmitting, setIsSubmitting] = useState(false);
+	const [error, setError] = useState("");
 
 	const socialLinks = [
 		{
@@ -40,9 +42,36 @@ export default function Contact() {
 		},
 	];
 
-	function handleSubmit(e: FormEvent<HTMLFormElement>) {
+	async function handleSubmit(e: FormEvent<HTMLFormElement>) {
 		e.preventDefault();
-		setSent(true);
+		setIsSubmitting(true);
+		setError("");
+
+		const form = e.currentTarget;
+		const formData = new FormData(form);
+
+		try {
+			const response = await fetch("/api/contact", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					name: formData.get("name"),
+					email: formData.get("email"),
+					message: formData.get("message"),
+				}),
+			});
+
+			const result = (await response.json()) as { error?: string };
+			if (!response.ok) {
+				throw new Error(result.error ?? "Unable to send your message.");
+			}
+
+			setSent(true);
+		} catch (submissionError) {
+			setError(submissionError instanceof Error ? submissionError.message : "Unable to send your message.");
+		} finally {
+			setIsSubmitting(false);
+		}
 	}
 
 	return (
@@ -66,18 +95,19 @@ export default function Contact() {
 							<>
 								<label className="block">
 									<span className="text-sm text-foreground">Name</span>
-									<input className="input-field" placeholder="Your name" required />
+									<input name="name" className="input-field" placeholder="Your name" required />
 								</label>
 								<label className="mt-4 block">
 									<span className="text-sm text-foreground">Email</span>
-									<input type="email" className="input-field" placeholder="you@example.com" required />
+									<input name="email" type="email" className="input-field" placeholder="you@example.com" required />
 								</label>
 								<label className="mt-4 block">
 									<span className="text-sm text-foreground">Message</span>
-									<textarea className="input-field" rows={5} placeholder="Hi..." required />
+									<textarea name="message" className="input-field" rows={5} placeholder="Hi..." required />
 								</label>
-								<button type="submit" className="btn-primary mt-6 w-full sm:w-auto">
-									Send Message
+									{error && <p className="mt-4 text-sm text-red-500" role="alert">{error}</p>}
+									<button type="submit" disabled={isSubmitting} className="btn-primary mt-6 w-full sm:w-auto disabled:cursor-not-allowed disabled:opacity-60">
+										{isSubmitting ? "Sending..." : "Send Message"}
 								</button>
 							</>
 						)}

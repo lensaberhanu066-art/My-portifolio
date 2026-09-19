@@ -37,6 +37,7 @@ export default function ProjectCard({ title, description, tags = [], url, github
 						src={images[currentImageIndex]}
 						alt={`${title} screenshot ${currentImageIndex + 1}`}
 						fill
+						sizes="(max-width: 684px) 100vw, (max-width: 1064px) 50vw, 33vw"
 						className="object-cover transition-transform duration-300 group-hover:scale-110"
 					/>
 
