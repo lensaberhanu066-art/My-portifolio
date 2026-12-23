@@ -48,7 +48,7 @@ export default function About() {
 		<div className="mx-auto max-w-5xl px-6 py-16">
 			<RevealOnScroll>
 				<div className="flex flex-col items-start gap-8 sm:flex-row">
-					<div className="profile-ring shrink-0 animate-float">
+					<div className="profile-ring shrink-0">
 						<div className="relative h-48 w-48 overflow-hidden rounded-2xl border-2 border-primary/30 bg-gradient-to-br from-primary/10 to-accent/10 shadow-lg shadow-primary/20">
 							<Image
 								src={PROFILE_IMAGE}
@@ -78,8 +78,8 @@ export default function About() {
 			</RevealOnScroll>
 
 			<div className="mt-16 space-y-12">
-				{sections.map((section, idx) => (
-					<RevealOnScroll key={section.title} delay={idx * 50}>
+				{sections.map((section) => (
+					<RevealOnScroll key={section.title}>
 						<div className="card-interactive p-6">
 							<h2 className="text-2xl font-semibold text-foreground">{section.title}</h2>
 							<p className="mt-4 leading-relaxed text-muted">{section.content}</p>

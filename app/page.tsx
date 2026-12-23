@@ -16,8 +16,8 @@ export default function Home() {
         <section className="mx-auto max-w-5xl px-6 py-16">
           <SectionHeading title="Selected Projects" subtitle="Recent work I'm proud of" />
           <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2">
-            {projects.map((p, i) => (
-              <RevealOnScroll key={p.slug} delay={i * 100}>
+            {projects.map((p) => (
+              <RevealOnScroll key={p.slug}>
                 <ProjectCard
                   title={p.title}
                   description={p.shortDescription}

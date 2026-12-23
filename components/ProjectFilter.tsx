@@ -49,8 +49,8 @@ export default function ProjectFilter({ projects, tags }: Props) {
 			</div>
 
 			<div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2">
-				{filtered.map((p, i) => (
-					<RevealOnScroll key={p.slug} delay={i * 80}>
+				{filtered.map((p) => (
+					<RevealOnScroll key={p.slug}>
 						<ProjectCard
 							title={p.title}
 							description={p.description}

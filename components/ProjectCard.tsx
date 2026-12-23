@@ -55,14 +55,14 @@ export default function ProjectCard({
 				<div
 					role="group"
 					aria-label={`${title} screenshot gallery`}
-					className="relative h-48 w-full overflow-hidden bg-gradient-to-br from-primary/10 to-accent/10 sm:h-56"
+					className="relative aspect-[23/10] w-full overflow-hidden bg-gradient-to-br from-primary/10 to-accent/10"
 				>
 					<Image
 						src={images[currentImageIndex]}
 						alt={currentImageDescription}
 						fill
-						sizes="(max-width: 684px) 100vw, (max-width: 1064px) 50vw, 33vw"
-						className="object-cover transition-transform duration-300 group-hover:scale-110"
+						sizes="(max-width: 640px) calc(100vw - 3rem), (max-width: 1024px) calc((100vw - 4.5rem) / 2), 478px"
+						className="object-contain"
 					/>
 
 					{images.length > 1 && (

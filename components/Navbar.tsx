@@ -55,7 +55,7 @@ export default function Navbar() {
 					aria-current={pathname === "/" ? "page" : undefined}
 					className="text-lg sm:text-xl font-bold tracking-tight text-foreground transition-all duration-300 hover:text-primary hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
 				>
-					Lensa<span className="text-primary animate-pulse">.</span>
+					Lensa<span className="text-primary">.</span>
 				</Link>
 
 				<nav aria-label="Primary navigation" className="hidden sm:block">
@@ -66,6 +66,7 @@ export default function Navbar() {
 								<li key={href}>
 									<Link
 										href={href}
+										onClick={() => setOpen(false)}
 										aria-current={pathname === href ? "page" : undefined}
 										className={`font-semibold rounded-lg px-3 py-2 transition-all duration-300 ${
 											active
@@ -100,32 +101,33 @@ export default function Navbar() {
 				</button>
 			</div>
 
-			<nav
-				id="mobile-navigation"
-				aria-label="Mobile navigation"
-				hidden={!open}
-				className="border-t border-border/50 bg-card/95 px-4 py-4 backdrop-blur-md sm:hidden"
-			>
-				<ul className="flex flex-col gap-2 text-sm">
-					{links.map(({ href, label }) => {
-						const active = isActive(href);
-						return (
-							<li key={href}>
-								<Link
-									href={href}
-									onClick={() => setOpen(false)}
-									aria-current={pathname === href ? "page" : undefined}
-									className={`block rounded-lg px-3 py-2 font-medium transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
-										active ? "bg-primary/20 text-accent shadow-md shadow-primary/20" : "text-muted hover:bg-primary/10 hover:text-foreground hover:shadow-md hover:shadow-primary/10"
-									}`}
-								>
-									{label}
-								</Link>
-							</li>
-						);
-					})}
-				</ul>
-			</nav>
+			{open && (
+				<nav
+					id="mobile-navigation"
+					aria-label="Mobile navigation"
+					className="border-t border-border/50 bg-card/95 px-4 py-4 backdrop-blur-md sm:hidden"
+				>
+					<ul className="flex flex-col gap-2 text-sm">
+						{links.map(({ href, label }) => {
+							const active = isActive(href);
+							return (
+								<li key={href}>
+									<Link
+										href={href}
+										onClick={() => setOpen(false)}
+										aria-current={pathname === href ? "page" : undefined}
+										className={`block rounded-lg px-3 py-2 font-medium transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
+											active ? "bg-primary/20 text-accent shadow-md shadow-primary/20" : "text-muted hover:bg-primary/10 hover:text-foreground hover:shadow-md hover:shadow-primary/10"
+										}`}
+									>
+										{label}
+									</Link>
+								</li>
+							);
+						})}
+					</ul>
+				</nav>
+			)}
 		</header>
 	);
 }

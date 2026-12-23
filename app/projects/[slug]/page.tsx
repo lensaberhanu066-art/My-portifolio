@@ -97,12 +97,12 @@ export default async function ProjectCaseStudy({ params }: Props) {
 
 						return (
 							<figure key={image} className="overflow-hidden rounded-2xl border border-border bg-card p-2">
-								<div className="relative aspect-video overflow-hidden rounded-xl bg-background">
+								<div className="relative aspect-[23/10] overflow-hidden rounded-xl bg-background">
 									<Image
 										src={image}
 										alt={`${project.title} ${screenName.toLowerCase()} screen`}
 										fill
-										sizes="(max-width: 768px) 100vw, 50vw"
+										sizes="(max-width: 768px) calc(100vw - 4rem), 478px"
 										className="object-contain"
 									/>
 								</div>

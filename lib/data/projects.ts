@@ -31,10 +31,10 @@ export const projects: Project[] = [
 		url: "https://mind-dock-five.vercel.app/",
 		github: "lensaberhanu066-art/MindDock",
 		images: [
-			"/images/minddock-dashboard.png",
-			"/images/minddock-tasks.png",
-			"/images/minddock-diary.png",
-			"/images/minddock-notes.png",
+			"/images/minddock-dashboard.webp",
+			"/images/minddock-tasks.webp",
+			"/images/minddock-diary.webp",
+			"/images/minddock-notes.webp",
 		],
 		imageDescriptions: [
 			"MindDock dashboard with task, deadline, productivity, notes, and diary summaries",
