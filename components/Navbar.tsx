@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const links = [
 	{ href: "/projects", label: "Projects" },
@@ -14,6 +14,11 @@ export default function Navbar() {
 	const pathname = usePathname();
 	const [scrolled, setScrolled] = useState(false);
 	const [open, setOpen] = useState(false);
+	const menuToggleRef = useRef<HTMLButtonElement>(null);
+
+	function isActive(href: string) {
+		return pathname === href || pathname.startsWith(`${href}/`);
+	}
 
 	useEffect(() => {
 		const onScroll = () => setScrolled(window.scrollY > 20);
@@ -23,8 +28,18 @@ export default function Navbar() {
 	}, []);
 
 	useEffect(() => {
-		setOpen(false);
-	}, [pathname]);
+		if (!open) return;
+
+		const closeOnEscape = (event: KeyboardEvent) => {
+			if (event.key === "Escape") {
+				setOpen(false);
+				menuToggleRef.current?.focus();
+			}
+		};
+
+		document.addEventListener("keydown", closeOnEscape);
+		return () => document.removeEventListener("keydown", closeOnEscape);
+	}, [open]);
 
 	return (
 		<header
@@ -36,24 +51,27 @@ export default function Navbar() {
 			<div className="mx-auto flex max-w-5xl items-center justify-between px-4 sm:px-6 py-3 sm:py-4">
 				<Link
 					href="/"
-					className="text-lg sm:text-xl font-bold tracking-tight text-foreground transition-all duration-300 hover:text-primary hover:scale-110"
+					onClick={() => setOpen(false)}
+					aria-current={pathname === "/" ? "page" : undefined}
+					className="text-lg sm:text-xl font-bold tracking-tight text-foreground transition-all duration-300 hover:text-primary hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
 				>
 					Lensa<span className="text-primary animate-pulse">.</span>
 				</Link>
 
-				<nav className="hidden sm:block">
+				<nav aria-label="Primary navigation" className="hidden sm:block">
 					<ul className="flex gap-1 text-sm">
 						{links.map(({ href, label }) => {
-							const active = pathname === href;
+							const active = isActive(href);
 							return (
 								<li key={href}>
 									<Link
 										href={href}
+										aria-current={pathname === href ? "page" : undefined}
 										className={`font-semibold rounded-lg px-3 py-2 transition-all duration-300 ${
 											active
 												? "bg-primary/20 text-accent shadow-lg shadow-primary/20"
 												: "text-muted hover:bg-primary/10 hover:text-foreground hover:shadow-md hover:shadow-primary/10"
-										}`}
+										} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background`}
 									>
 										{label}
 									</Link>
@@ -64,11 +82,13 @@ export default function Navbar() {
 				</nav>
 
 				<button
+					ref={menuToggleRef}
 					type="button"
-					className="flex h-10 w-10 items-center justify-center rounded-lg border-2 border-border text-muted transition-all duration-300 hover:border-primary hover:text-foreground hover:bg-primary/10 hover:shadow-lg hover:shadow-primary/20 sm:hidden"
+					className="flex h-10 w-10 items-center justify-center rounded-lg border-2 border-border text-muted transition-all duration-300 hover:border-primary hover:text-foreground hover:bg-primary/10 hover:shadow-lg hover:shadow-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:hidden"
 					onClick={() => setOpen((v) => !v)}
 					aria-expanded={open}
-					aria-label="Toggle menu"
+					aria-controls="mobile-navigation"
+					aria-label={open ? "Close navigation menu" : "Open navigation menu"}
 				>
 					<svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
 						{open ? (
@@ -80,27 +100,32 @@ export default function Navbar() {
 				</button>
 			</div>
 
-			{open && (
-				<nav className="border-t border-border/50 bg-card/95 backdrop-blur-md px-4 sm:px-6 py-4 sm:hidden">
-					<ul className="flex flex-col gap-2 text-sm">
-						{links.map(({ href, label }) => {
-							const active = pathname === href;
-							return (
-								<li key={href}>
-									<Link
-										href={href}
-										className={`block rounded-lg px-3 py-2 font-medium transition-all duration-300 ${
-											active ? "bg-primary/20 text-accent shadow-md shadow-primary/20" : "text-muted hover:bg-primary/10 hover:text-foreground hover:shadow-md hover:shadow-primary/10"
-										}`}
-									>
-										{label}
-									</Link>
-								</li>
-							);
-						})}
-					</ul>
-				</nav>
-			)}
+			<nav
+				id="mobile-navigation"
+				aria-label="Mobile navigation"
+				hidden={!open}
+				className="border-t border-border/50 bg-card/95 px-4 py-4 backdrop-blur-md sm:hidden"
+			>
+				<ul className="flex flex-col gap-2 text-sm">
+					{links.map(({ href, label }) => {
+						const active = isActive(href);
+						return (
+							<li key={href}>
+								<Link
+									href={href}
+									onClick={() => setOpen(false)}
+									aria-current={pathname === href ? "page" : undefined}
+									className={`block rounded-lg px-3 py-2 font-medium transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
+										active ? "bg-primary/20 text-accent shadow-md shadow-primary/20" : "text-muted hover:bg-primary/10 hover:text-foreground hover:shadow-md hover:shadow-primary/10"
+									}`}
+								>
+									{label}
+								</Link>
+							</li>
+						);
+					})}
+				</ul>
+			</nav>
 		</header>
 	);
 }

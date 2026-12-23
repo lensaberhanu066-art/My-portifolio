@@ -4,17 +4,11 @@ import ProjectCard from "../components/ProjectCard";
 import RevealOnScroll from "../components/RevealOnScroll";
 import SectionHeading from "../components/SectionHeading";
 import Link from "next/link";
-
-const projects = [
-  {
-    title: "MindDock",
-    description: "A modern web app built with Next.js and TypeScript.",
-    tags: ["Next.js", "TypeScript"],
-  },
- 
-];
+import { getFeaturedProjects } from "../lib/data/projects";
 
 export default function Home() {
+  const projects = getFeaturedProjects(2);
+
   return (
     <div className="bg-background text-foreground">
       <Hero />
@@ -23,8 +17,18 @@ export default function Home() {
           <SectionHeading title="Selected Projects" subtitle="Recent work I'm proud of" />
           <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2">
             {projects.map((p, i) => (
-              <RevealOnScroll key={p.title} delay={i * 100}>
-                <ProjectCard title={p.title} description={p.description} tags={p.tags} />
+              <RevealOnScroll key={p.slug} delay={i * 100}>
+                <ProjectCard
+                  title={p.title}
+                  description={p.shortDescription}
+                  tags={p.tags}
+                  url={p.url}
+                  github={p.github}
+                  images={p.images}
+                  imageDescriptions={p.imageDescriptions}
+                  status={p.status}
+                  caseStudyHref={p.caseStudy ? `/projects/${p.slug}` : undefined}
+                />
               </RevealOnScroll>
             ))}
           </div>

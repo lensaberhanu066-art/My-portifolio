@@ -1,53 +1,41 @@
-"use client";
-
-import { useState } from "react";
-
-const skills = [
-	{ name: "HTML", level: 95 },
-	{ name: "CSS", level: 95 },
-	{ name: "JavaScript", level: 45 },
-	{ name: "React", level: 20 },
-	{ name: "Next.js", level: 15 },
-	{ name: "TypeScript", level: 20 },
-	{ name: "Tailwind CSS", level: 35},	
-	{ name: "Python", level: 25 },
+const skillGroups = [
+	{
+		title: "Frontend",
+		skills: ["HTML", "CSS", "JavaScript", "React", "Next.js", "TypeScript", "Tailwind CSS"],
+	},
+	{
+		title: "Backend & data",
+		skills: ["Python", "PostgreSQL", "Prisma"],
+	},
 ];
 
-export default function Skills() {
-	const [active, setActive] = useState<string | null>(null);
+const mindDockTechs = new Set(["React", "Next.js", "TypeScript", "PostgreSQL", "Prisma"]);
 
+export default function Skills() {
 	return (
-		<section className="mx-auto max-w-5xl px-4 sm:px-6 py-16 sm:py-20">
+		<section className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20" aria-labelledby="skills-heading">
 			<div className="section-heading text-center sm:text-left">
-				<h2 className="text-3xl sm:text-4xl font-bold text-foreground">Skills & Technologies</h2>
-				<p className="mt-3 text-base text-muted">Click or hover to see proficiency level</p>
+				<h2 id="skills-heading" className="text-3xl font-bold text-foreground sm:text-4xl">
+					Skills & Technologies
+				</h2>
 			</div>
-			<div className="mt-10 grid grid-cols-2 gap-2 sm:gap-3 sm:grid-cols-3 lg:grid-cols-5">
-				{skills.map((skill) => (
-					<button
-						key={skill.name}
-						type="button"
-						className="skill-pill group relative overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-card/80 to-card px-3 sm:px-4 py-4 sm:py-5 text-center text-xs sm:text-sm font-medium text-muted transition-all duration-300 hover:-translate-y-2 hover:border-primary/60 hover:text-foreground hover:shadow-2xl hover:shadow-primary/30 hover:bg-gradient-to-br hover:from-primary/15 hover:to-accent/10 active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-2 focus:ring-offset-background"
-						onMouseEnter={() => setActive(skill.name)}
-						onMouseLeave={() => setActive(null)}
-						onFocus={() => setActive(skill.name)}
-						onBlur={() => setActive(null)}
-						onTouchStart={() => setActive(skill.name)}
-						onTouchEnd={() => setActive(null)}
-					>
-						<span className="relative z-10 font-semibold block">{skill.name}</span>
-						{active === skill.name && (
-							<span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-bold text-primary animate-pulse">
-								{skill.level}%
-							</span>
-						)}
-						<div
-							className="absolute inset-x-0 bottom-0 h-1 sm:h-1.5 origin-left bg-gradient-to-r from-primary via-accent to-primary transition-transform duration-500 rounded-t-full"
-							style={{
-								transform: active === skill.name ? `scaleX(${skill.level / 100})` : "scaleX(0)",
-							}}
-						/>
-					</button>
+
+			<div className="mt-10 grid gap-5 md:grid-cols-2">
+				{skillGroups.map(({ title, skills }) => (
+					<section key={title} className="card-interactive p-6" aria-label={title}>
+						<h3 className="text-lg font-semibold text-foreground">{title}</h3>
+						<ul className="mt-4 flex flex-wrap gap-2">
+							{skills.map((skill) => (
+								<li
+									key={skill}
+									className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-3 py-2 text-sm text-muted"
+								>
+									{skill}
+									{mindDockTechs.has(skill)}
+								</li>
+							))}
+						</ul>
+					</section>
 				))}
 			</div>
 		</section>

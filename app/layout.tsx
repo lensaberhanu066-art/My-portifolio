@@ -3,6 +3,9 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "../components/Navbar";
 import Footer from "../components/footer";
+import JsonLd from "../components/JsonLd";
+import SkipLink from "../components/SkipLink";
+import { createPageMetadata } from "../lib/seo";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,10 +17,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "Lensa Berhanu | Portfolio",
-  description: "Front-end developer portfolio — Lensa Berhanu",
-};
+export const metadata: Metadata = createPageMetadata();
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -26,8 +26,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
+        <JsonLd />
+        <SkipLink />
         <Navbar />
-        <main className="flex-1">{children}</main>
+        <main id="main-content" className="flex-1">
+          {children}
+        </main>
         <Footer />
       </body>
     </html>

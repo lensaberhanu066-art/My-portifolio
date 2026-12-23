@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { FiGithub, FiExternalLink } from "react-icons/fi";
 
 type Props = {
@@ -11,83 +12,123 @@ type Props = {
 	url?: string;
 	github?: string;
 	images?: string[];
+	imageDescriptions?: string[];
+	status?: "live" | "in-progress" | "archived";
+	caseStudyHref?: string;
 };
 
-export default function ProjectCard({ title, description, tags = [], url, github, images = [] }: Props) {
+const statusLabel: Record<NonNullable<Props["status"]>, string> = {
+	live: "Live",
+	"in-progress": "In progress",
+	archived: "Archived",
+};
+
+export default function ProjectCard({
+	title,
+	description,
+	tags = [],
+	url,
+	github,
+	images = [],
+	imageDescriptions = [],
+	status,
+	caseStudyHref,
+}: Props) {
 	const [currentImageIndex, setCurrentImageIndex] = useState(0);
+	const [announcement, setAnnouncement] = useState("");
+	const currentImageDescription =
+		imageDescriptions[currentImageIndex] ?? `${title} screenshot ${currentImageIndex + 1}`;
 
-	const nextImage = (e: React.MouseEvent) => {
-		e.preventDefault();
-		e.stopPropagation();
-		setCurrentImageIndex((prev) => (prev + 1) % images.length);
-	};
-
-	const prevImage = (e: React.MouseEvent) => {
-		e.preventDefault();
-		e.stopPropagation();
-		setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length);
-	};
+	function showImage(index: number) {
+		const nextIndex = (index + images.length) % images.length;
+		setCurrentImageIndex(nextIndex);
+		setAnnouncement(
+			`Showing screenshot ${nextIndex + 1} of ${images.length}: ${
+				imageDescriptions[nextIndex] ?? `${title} screenshot ${nextIndex + 1}`
+			}`,
+		);
+	}
 
 	return (
 		<article className="card-interactive group flex h-full flex-col overflow-hidden p-0 transition-all duration-300 hover:shadow-2xl">
-			{/* Image Gallery */}
 			{images.length > 0 && (
-				<div className="relative h-48 w-full overflow-hidden bg-gradient-to-br from-primary/10 to-accent/10 sm:h-56">
+				<div
+					role="group"
+					aria-label={`${title} screenshot gallery`}
+					className="relative h-48 w-full overflow-hidden bg-gradient-to-br from-primary/10 to-accent/10 sm:h-56"
+				>
 					<Image
 						src={images[currentImageIndex]}
-						alt={`${title} screenshot ${currentImageIndex + 1}`}
+						alt={currentImageDescription}
 						fill
 						sizes="(max-width: 684px) 100vw, (max-width: 1064px) 50vw, 33vw"
 						className="object-cover transition-transform duration-300 group-hover:scale-110"
 					/>
 
-					{/* Navigation Buttons */}
 					{images.length > 1 && (
 						<>
 							<button
-								onClick={prevImage}
-								className="absolute left-2 top-1/2 z-10 -translate-y-1/2 rounded-full bg-black/40 p-2 text-white transition-all duration-200 hover:bg-black/60 hover:scale-110 backdrop-blur-sm"
-								aria-label="Previous image"
+								type="button"
+								onClick={() => showImage(currentImageIndex - 1)}
+								className="absolute left-2 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white transition-all duration-200 hover:bg-black/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+								aria-label={`Show previous screenshot for ${title}`}
 							>
-								←
+								<span aria-hidden="true">←</span>
 							</button>
 							<button
-								onClick={nextImage}
-								className="absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded-full bg-black/40 p-2 text-white transition-all duration-200 hover:bg-black/60 hover:scale-110 backdrop-blur-sm"
-								aria-label="Next image"
+								type="button"
+								onClick={() => showImage(currentImageIndex + 1)}
+								className="absolute right-2 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white transition-all duration-200 hover:bg-black/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+								aria-label={`Show next screenshot for ${title}`}
 							>
-								→
+								<span aria-hidden="true">→</span>
 							</button>
 
-							{/* Indicators */}
-							<div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5">
+							<div className="absolute bottom-1 left-1/2 flex -translate-x-1/2">
 								{images.map((_, idx) => (
 									<button
 										key={idx}
-										onClick={(e) => {
-											e.preventDefault();
-											e.stopPropagation();
-											setCurrentImageIndex(idx);
-										}}
-										className={`h-2 rounded-full transition-all duration-300 ${
-											idx === currentImageIndex ? "w-6 bg-primary" : "w-2 bg-white/50 hover:bg-white/70"
-										}`}
-										aria-label={`Go to image ${idx + 1}`}
-									/>
+										type="button"
+										onClick={() => showImage(idx)}
+										className="flex h-10 w-10 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+										aria-label={`Show screenshot ${idx + 1} of ${images.length} for ${title}`}
+										aria-pressed={idx === currentImageIndex}
+									>
+										<span
+											aria-hidden="true"
+											className={`h-2 rounded-full transition-all duration-300 ${
+												idx === currentImageIndex ? "w-6 bg-primary" : "w-2 bg-white/70"
+											}`}
+										/>
+									</button>
 								))}
 							</div>
+							<p
+								className="sr-only"
+								role="status"
+								aria-live="polite"
+								aria-atomic="true"
+							>
+								{announcement}
+							</p>
 						</>
 					)}
 				</div>
 			)}
 
-			{/* Content */}
 			<div className="flex flex-1 flex-col p-5">
 				<div className="mb-3 flex items-start justify-between gap-3">
 					<div className="flex-1">
-						<h3 className="text-lg font-semibold text-foreground transition-colors group-hover:text-accent">
-							{title}
-						</h3>
+						<div className="flex flex-wrap items-center gap-2">
+							<h3 className="text-lg font-semibold text-foreground transition-colors group-hover:text-accent">
+								{title}
+							</h3>
+							{status && (
+								<span className="rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent">
+									{statusLabel[status]}
+								</span>
+							)}
+						</div>
 						{github && (
 							<p className="mt-1 text-xs text-muted/70 font-mono flex items-center gap-1">
 								<FiGithub className="inline" size={12} />
@@ -110,18 +151,39 @@ export default function ProjectCard({ title, description, tags = [], url, github
 						</span>
 					))}
 				</div>
-				{url && (
-					<div className="mt-4 flex gap-3">
-						<a
-							className="inline-flex items-center gap-2 rounded-lg bg-primary/10 px-4 py-2 text-sm font-medium text-primary transition-all duration-200 hover:bg-primary hover:text-background hover:scale-105"
-							href={url}
-							target="_blank"
-							rel="noreferrer"
-						>
-							<FiGithub size={16} />
-							View on GitHub
-							<FiExternalLink size={14} className="transition-transform group-hover:translate-x-0.5" />
-						</a>
+				{(url || github || caseStudyHref) && (
+					<div className="mt-4 flex flex-wrap gap-3">
+						{url && (
+							<a
+								className="inline-flex items-center gap-2 rounded-lg bg-primary/10 px-4 py-2 text-sm font-medium text-primary transition-all duration-200 hover:bg-primary hover:text-background hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+								href={url}
+								target="_blank"
+								rel="noreferrer"
+							>
+								Live Demo
+								<FiExternalLink size={14} />
+							</a>
+						)}
+						{caseStudyHref && (
+							<Link
+								className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+								href={caseStudyHref}
+							>
+								Read Case Study
+							</Link>
+						)}
+						{github && (
+							<a
+								className="inline-flex items-center gap-2 rounded-lg bg-primary/10 px-4 py-2 text-sm font-medium text-primary transition-all duration-200 hover:bg-primary hover:text-background hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+								href={`https://github.com/${github}`}
+								target="_blank"
+								rel="noreferrer"
+							>
+								<FiGithub size={16} />
+								Source Code
+								<FiExternalLink size={14} />
+							</a>
+						)}
 					</div>
 				)}
 			</div>

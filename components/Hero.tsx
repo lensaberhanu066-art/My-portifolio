@@ -29,7 +29,7 @@ export default function Hero() {
 						</span>
 					</h1>
 					<p className="mt-6 sm:mt-7 max-w-xl text-base sm:text-lg leading-relaxed text-muted">
-						I'm a beginner developer passionate about building useful digital experiences and exploring embedded systems. I'm learning JavaScript, Next.js, and electronics while building projects like MindDock.
+						I&apos;m a beginner developer passionate about building useful digital experiences and exploring embedded systems. I&apos;m learning JavaScript, Next.js, and electronics while building projects.
 					</p>
 					<div className="mt-8 sm:mt-10 flex flex-col sm:flex-row flex-wrap justify-center sm:justify-start gap-3 sm:gap-4">
 							<Link href="/projects" className="btn-primary group">

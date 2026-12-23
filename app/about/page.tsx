@@ -1,8 +1,14 @@
 import Image from "next/image";
 import RevealOnScroll from "../../components/RevealOnScroll";
-import SectionHeading from "../../components/SectionHeading";
 import Skills from "../../components/Skills";
 import { PROFILE_IMAGE } from "../../lib/constants";
+import { createPageMetadata } from "../../lib/seo";
+
+export const metadata = createPageMetadata({
+	title: "About",
+	description: "Learn about Lensa Berhanu — background, skills, and learning journey.",
+	path: "/about",
+});
 
 export default function About() {
 	const sections = [
@@ -40,7 +46,6 @@ export default function About() {
 
 	return (
 		<div className="mx-auto max-w-5xl px-6 py-16">
-			{/* Header Section */}
 			<RevealOnScroll>
 				<div className="flex flex-col items-start gap-8 sm:flex-row">
 					<div className="profile-ring shrink-0 animate-float">
@@ -57,7 +62,7 @@ export default function About() {
 					<div className="flex-1">
 						<h1 className="text-4xl font-bold text-foreground sm:text-5xl">About Me</h1>
 						<p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">
-							I'm a developer passionate about learning through building. I focus on creating modern,
+							I&apos;m a developer passionate about learning through building. I focus on creating modern,
 							functional web applications and exploring the intersection of software, hardware, and AI.
 						</p>
 						<div className="mt-6 flex gap-3">
@@ -72,7 +77,6 @@ export default function About() {
 				</div>
 			</RevealOnScroll>
 
-			{/* About Sections */}
 			<div className="mt-16 space-y-12">
 				{sections.map((section, idx) => (
 					<RevealOnScroll key={section.title} delay={idx * 50}>
@@ -84,28 +88,29 @@ export default function About() {
 				))}
 			</div>
 
-			{/* Currently Building */}
 			<RevealOnScroll>
 				<div className="mt-16 rounded-2xl border-2 border-primary/30 bg-gradient-to-br from-primary/10 via-card to-accent/10 p-8">
-					<h2 className="text-2xl font-bold text-foreground">🚀 Currently Building</h2>
+					<h2 className="text-2xl font-bold text-foreground">Featured Project</h2>
 					<div className="mt-6">
 						<h3 className="text-xl font-semibold text-primary">MindDock</h3>
 						<p className="mt-2 leading-relaxed text-muted">
-							A personal productivity and organization platform where I'm experimenting with diaries, tasks, ideas,
-							authentication, local storage, and interactive dashboards.
+							MindDock is a secure full-stack personal organization platform that combines tasks, diaries, and project notes into one workspace. I built the application using Next.js, React, TypeScript, PostgreSQL, and Prisma, with authentication, protected routes, database migrations, server-side validation, and rate limiting.
 						</p>
-						<p className="mt-3 text-sm text-accent">
-							I'm using MindDock not only as a project, but also as a way to understand how real applications are
-							structured and built.
-						</p>
+						<a
+							href="https://mind-dock-five.vercel.app/"
+							target="_blank"
+							rel="noreferrer"
+							className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-accent"
+						>
+							Visit MindDock <span aria-hidden="true">↗</span>
+						</a>
 					</div>
 				</div>
 			</RevealOnScroll>
 
-			{/* Interests */}
 			<RevealOnScroll>
 				<section className="mt-16">
-					<h2 className="text-2xl font-semibold text-foreground">What I'm Exploring</h2>
+					<h2 className="text-2xl font-semibold text-foreground">What I&apos;m Exploring</h2>
 					<div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
 						{interests.map((interest) => (
 							<div
@@ -122,7 +127,6 @@ export default function About() {
 				</section>
 			</RevealOnScroll>
 
-			{/* Skills Section */}
 			<RevealOnScroll>
 				<div className="mt-16">
 					<Skills />
